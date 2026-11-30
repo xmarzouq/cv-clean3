@@ -1,0 +1,21 @@
+name: Squash to one commit
+on:
+  workflow_dispatch:
+jobs:
+  squash:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Squash history to a single commit
+        run: |
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
+          rm -rf .github
+          git reset --soft "$(git rev-list --max-parents=0 HEAD)"
+          git add -A
+          git commit --amend -m "updating cv"
+          git push --force origin main
